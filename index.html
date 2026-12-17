@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174b82">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>معمل أبو علي الجبوري</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--tx:#172536;--muted:#657487;--blue:#174b82;--gold:#e4a52d;--line:#dce4ed;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Tahoma,Arial,sans-serif;max-width:760px;margin:auto;padding:14px}
+h1{font-size:21px;margin:4px 0}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #16324d0b}
+label{display:block;color:var(--muted);font-size:14px;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#172536;font:inherit;min-width:0}
+.row{display:flex;gap:9px}.row>div{flex:1;min-width:0}
+button{font:inherit;border:0;border-radius:10px;padding:11px 13px;cursor:pointer}
+.main{width:100%;background:var(--blue);color:#fff;font-weight:bold;margin-top:13px}
+.secondary{background:#eaf1f8;color:var(--blue)}.danger{background:none;color:var(--red);padding:4px 8px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px}.tab{white-space:nowrap;background:#fff;color:var(--tx);border:1px solid var(--line)}.tab.on{background:var(--blue);color:#fff}
+[hidden]{display:none!important}.muted{color:var(--muted);font-size:13px}.status{text-align:center;color:var(--muted);font-size:13px;margin:8px}
+.item{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px}.item:first-child{border-top:0}
+.item small{display:block;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.item p{white-space:pre-wrap;margin:5px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{border:1px solid var(--line);border-radius:10px;padding:9px}.tile b{display:block;font-size:17px}
+h2{font-size:18px;margin:5px 0 10px}h3{font-size:16px;color:var(--blue);margin:16px 0 5px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 14px}th,td{border:1px solid var(--line);padding:7px;text-align:right;vertical-align:top;overflow-wrap:anywhere}th{background:#edf2f7}
+.login{max-width:440px;margin:8vh auto}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media print{.tabs,.noprint,#syncbar{display:none!important}body{max-width:none;background:#fff;padding:0}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div id="login" class="login card" hidden>
+  <h1>معمل أبو علي الجبوري</h1><p class="sub">تسجيل الدخول إلى السجل المشترك</p>
+  <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
+  <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+  <button class="main" id="loginBtn">تسجيل الدخول</button><div id="loginMsg" class="status"></div>
+</div>
+<div id="app" hidden>
+  <div class="top"><div><h1>معمل أبو علي الجبوري</h1><p class="sub">السجل اليومي المشترك</p></div><button class="secondary" id="logoutBtn">خروج</button></div>
+  <div id="syncbar" class="status">جارٍ الاتصال...</div>
+  <nav class="tabs" id="tabs"></nav>
+  <section id="materials">
+    <div class="card">
+      <h2>إضافة سجل مواد</h2>
+      <div class="row"><div><label>التاريخ</label><input type="date" id="date"></div><div><label>المادة</label><select id="mat"><option>رمل</option><option>حصو</option><option>بحص</option><option>زميج</option><option>جلمود</option><option>خابط</option></select></div></div>
+      <div class="row"><div><label>الكمية</label><input id="qty" inputmode="decimal" placeholder="0"></div><div><label>الحمل</label><select id="unit"><option>كيلة</option><option>اتك</option><option>اتك ونص</option><option>عقرب</option><option>نساف</option><option>نساف كبير</option></select></div></div>
+      <label>نوع البيع</label><select id="pay"><option value="waasil">واصل</option><option value="ajal">آجل</option></select>
+      <label>اسم السائق</label><input id="driver" placeholder="اسم السائق">
+      <label>السعر</label><input id="price" placeholder="مثال: ٧٥ ألف أو آجل">
+      <label>اسم المسجّل / العامل</label><input id="who" placeholder="الاسم">
+      <label>ملاحظات</label><textarea id="note" rows="2"></textarea>
+      <button class="main" id="saveMaterial">حفظ في السجل</button><div id="matMsg" class="status"></div>
+    </div>
+    <div id="materialLists"></div>
+  </section>
+  <section id="machines" hidden>
+    <div class="card">
+      <h2>إضافة عمل آليات</h2>
+      <div class="row"><div><label>التاريخ</label><input type="date" id="mdate"></div><div><label>الآلية</label><select id="mac"></select></div></div>
+      <div class="row"><div><label>الكمية</label><input id="mqty" inputmode="decimal" placeholder="0"></div><div><label>وحدة العمل</label><select id="munit"><option>ساعة</option><option>نقلة</option><option>يوم</option></select></div></div>
+      <label>اسم المسجّل</label><input id="mwho" placeholder="الاسم"><label>ملاحظات</label><textarea id="mnote" rows="2"></textarea>
+      <button class="main" id="saveMachine">حفظ في السجل</button><div id="machineMsg" class="status"></div>
+    </div>
+    <div id="machineLists"></div>
+    <div class="card"><details><summary>تغيير أسماء الآليات</summary><div id="machineNames"></div><button class="main" id="saveNames">حفظ الأسماء</button><div id="namesMsg" class="status"></div></details></div>
+  </section>
+  <section id="expenses" hidden>
+    <div class="card"><h2 id="expenseTitle"></h2>
+      <div class="row"><div><label>التاريخ</label><input type="date" id="edate"></div><div><label>المبلغ</label><input id="amount" placeholder="مثال: ٥٠ ألف"></div></div>
+      <label>تفاصيل الصرفية</label><textarea id="expenseText" rows="5" maxlength="5000" placeholder="اكتب ما صُرف ولمن وسببه..."></textarea>
+      <label>اسم المسجّل</label><input id="ewho" placeholder="الاسم">
+      <button class="main" id="saveExpense">حفظ الصرفية</button><div id="expenseMsg" class="status"></div>
+    </div>
+    <div class="card"><div class="top"><b id="expenseListTitle"></b><label><input type="checkbox" id="showAll" style="width:auto"> عرض الكل</label></div><div id="expenseList"></div></div>
+  </section>
+  <section id="report" hidden>
+    <div class="card noprint"><label>الشهر</label><input type="month" id="reportMonth"><button class="main" id="printReport">طباعة / حفظ PDF</button><p class="muted">من نافذة الطباعة اختر «حفظ بتنسيق PDF» إذا كان الخيار متاحاً.</p></div>
+    <div id="reportOut"></div>
+  </section>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAXowpSZGFZGFJ9PriZFpMF-m4Lh0AGoFY",
+  authDomain: "abu-ali-al-juboury.firebaseapp.com",
+  projectId: "abu-ali-al-juboury",
+  storageBucket: "abu-ali-al-juboury.firebasestorage.app",
+  messagingSenderId: "620424181027",
+  appId: "1:620424181027:web:34fbb6e27d7c2621c74896"
+};
+const appFirebase=initializeApp(firebaseConfig), auth=getAuth(appFirebase), db=getFirestore(appFirebase);
+const $=id=>document.getElementById(id);
+const mats=["رمل","حصو","بحص","زميج","جلمود","خابط"];
+const machineDefs=[["m1","حفارة"],["m2","شفل هيجل"],["m3","قلاب وهاب"],["m4","قلاب أحمد"],["m5","قلاب شويخ"],["m6","قلاب"]];
+const books=[["expenses_wahab","صرفيات وهاب حمد"],["expenses_hussein","صرفيات حسين عبدالله"],["expenses_qalabat","صرفيات القلابات"],["expenses_plant","صرفيات المعمل"]];
+let activeUser=null, unsubscribers=[], logs=[], machineLogs=[], machineNames={}, expenses={};
+let activeTab="materials", activeBook=books[0][0];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const monthNow=()=>today().slice(0,7);
+$("date").value=$("mdate").value=$("edate").value=today();$("reportMonth").value=monthNow();
+function message(id,text){$(id).textContent=text}
+function parseNum(v){const s=String(v).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[,٬،\s]/g,"").replace(/٫/g,".");return Number(s)}
+function safeText(v){return String(v??"")}
+function addCell(row,value,tag="td"){const c=document.createElement(tag);c.textContent=safeText(value);row.appendChild(c)}
+function makeTable(headers,rows){const wrap=document.createElement("div");wrap.style.overflowX="auto";const t=document.createElement("table"),h=document.createElement("tr");headers.forEach(x=>addCell(h,x,"th"));t.appendChild(h);rows.forEach(vals=>{const r=document.createElement("tr");vals.forEach(v=>addCell(r,v));t.appendChild(r)});wrap.appendChild(t);return wrap}
+function clearListeners(){unsubscribers.forEach(fn=>fn());unsubscribers=[]}
+function listen(name,callback){const fn=onSnapshot(collection(db,name),snap=>callback(snap.docs.map(d=>({id:d.id,...d.data()}))),err=>{$("syncbar").textContent="تعذّر تحميل "+name+": "+err.message});unsubscribers.push(fn)}
+function subscribeAll(){
+ clearListeners();
+ listen("logs",v=>{logs=v;renderMaterials();renderReport()});
+ listen("machine_logs",v=>{machineLogs=v;renderMachines();renderReport()});
+ listen("machines",v=>{machineNames={};v.forEach(x=>{if(x.name)machineNames[x.id]=x.name});fillMachineNames();renderMachines();renderReport()});
+ books.forEach(([c])=>listen(c,v=>{expenses[c]=v; if(activeTab==="expenses")renderExpenses();renderReport()}));
+ $("syncbar").textContent="متصل بالسجل المشترك — التغييرات تظهر على الأجهزة الأخرى";
+}
+function nav(){
+ const items=[["materials","سجل المواد"],["machines","سجل الآليات"],...books.map(([c,n])=>[c,n]),["report","تقرير شهري"]];
+ const tabs=$("tabs");tabs.innerHTML="";
+ items.forEach(([key,label])=>{const b=document.createElement("button");b.className="tab"+(activeTab===key?" on":"");b.textContent=label;b.onclick=()=>showTab(key);tabs.appendChild(b)});
+}
+function showTab(key){activeTab=key;["materials","machines","expenses","report"].forEach(x=>$(x).hidden=!((x==="expenses"&&books.some(b=>b[0]===key))||x===key));if(books.some(b=>b[0]===key)){activeTab="expenses";activeBook=key; $("expenseTitle").textContent=books.find(b=>b[0]===key)[1];renderExpenses()}nav()}
+function pendingMessage(id,text){message(id,text)}
+async function saveDoc(coll,data,msgId){try{await addDoc(collection(db,coll),{...data,createdAt:Date.now(),createdBy:auth.currentUser.uid});pendingMessage(msgId,"تم الحفظ والمزامنة ✓")}catch(e){pendingMessage(msgId,"فشل الحفظ: "+e.message)}}
+async function removeDoc(coll,id){if(!confirm("متأكد من حذف هذا السجل؟"))return;try{await deleteDoc(doc(db,coll,id))}catch(e){alert("تعذّر الحذف: "+e.message)}}
+function itemNode(title,details,coll,r){const it=document.createElement("div");it.className="item";const left=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small");b.textContent=title;sm.textContent=details;left.append(b,sm);const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>removeDoc(coll,r.id);it.append(left,del);return it}
+function renderMaterials(){
+ const box=$("materialLists");box.innerHTML="";const date=$("date").value;
+ ["waasil","ajal"].forEach(pay=>{const rs=logs.filter(r=>r.date===date&&r.pay===pay).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));const card=document.createElement("div");card.className="card";const h=document.createElement("h2");h.textContent=(pay==="waasil"?"واصل":"آجل")+" — يوم "+date;card.appendChild(h);
+ const grid=document.createElement("div");grid.className="grid";mats.forEach(m=>{const by={};rs.filter(r=>r.material===m).forEach(r=>by[r.unit]=(by[r.unit]||0)+Number(r.qty||0));const tile=document.createElement("div");tile.className="tile";const s=document.createElement("span");s.className="muted";s.textContent=m;const b=document.createElement("b");b.textContent=Object.keys(by).length?Object.entries(by).map(([u,q])=>q+" "+u).join(" + "):"—";tile.append(s,b);grid.appendChild(tile)});card.appendChild(grid);
+ if(!rs.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد تسجيلات.";card.appendChild(p)}
+ rs.forEach(r=>card.appendChild(itemNode(`${r.material} — ${r.qty} ${r.unit}`,`السائق: ${r.driver||"—"} • السعر: ${r.price||"—"} • المسجّل: ${r.who||"—"}${r.note?" • "+r.note:""}`,"logs",r)));box.appendChild(card)});
+}
+$("date").onchange=renderMaterials;
+$("saveMaterial").onclick=async()=>{const qty=parseNum($("qty").value);if(!(qty>0)){message("matMsg","أدخل كمية صحيحة");return}await saveDoc("logs",{date:$("date").value,material:$("mat").value,qty,unit:$("unit").value,driver:$("driver").value.trim(),price:$("price").value.trim(),pay:$("pay").value,who:$("who").value.trim(),note:$("note").value.trim()},"matMsg");["qty","driver","price","note"].forEach(x=>$(x).value="")};
+function machineName(id){return machineNames[id]||machineDefs.find(x=>x[0]===id)?.[1]||"—"}
+function fillMachineSelect(){const s=$("mac"),old=s.value;s.innerHTML="";machineDefs.forEach(([id])=>{const o=document.createElement("option");o.value=id;o.textContent=machineName(id);s.appendChild(o)});if(old)s.value=old}
+function fillMachineNames(){fillMachineSelect();const box=$("machineNames");box.innerHTML="";machineDefs.forEach(([id],i)=>{const l=document.createElement("label");l.textContent="الآلية "+(i+1);const inp=document.createElement("input");inp.id="name_"+id;inp.value=machineName(id);box.append(l,inp)})}
+function renderMachines(){const box=$("machineLists");box.innerHTML="";const date=$("mdate").value;machineDefs.forEach(([id])=>{const rs=machineLogs.filter(r=>r.date===date&&r.mid===id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));const c=document.createElement("div");c.className="card";const h=document.createElement("h2");h.textContent=machineName(id);c.appendChild(h);const totals={};rs.forEach(r=>totals[r.unit]=(totals[r.unit]||0)+Number(r.qty||0));const p=document.createElement("p");p.className="muted";p.textContent=Object.entries(totals).map(([u,q])=>q+" "+u).join(" + ")||"لا عمل";c.appendChild(p);rs.forEach(r=>c.appendChild(itemNode(`${r.qty} ${r.unit}`,`${r.who||"—"}${r.note?" • "+r.note:""}`,"machine_logs",r)));box.appendChild(c)})}
+$("mdate").onchange=renderMachines;
+$("saveMachine").onclick=async()=>{const qty=parseNum($("mqty").value);if(!(qty>0)){message("machineMsg","أدخل كمية صحيحة");return}await saveDoc("machine_logs",{date:$("mdate").value,mid:$("mac").value,qty,unit:$("munit").value,who:$("mwho").value.trim(),note:$("mnote").value.trim()},"machineMsg");$("mqty").value=$("mnote").value=""};
+$("saveNames").onclick=async()=>{try{for(const [id] of machineDefs){const value=$("name_"+id).value.trim();if(value)await setDoc(doc(db,"machines",id),{name:value})}message("namesMsg","تم حفظ أسماء الآليات ✓")}catch(e){message("namesMsg","تعذّر الحفظ: "+e.message)}};
+function renderExpenses(){const rs=(expenses[activeBook]||[]).filter(r=>$("showAll").checked||r.date===$("edate").value).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,250);$("expenseListTitle").textContent=$("showAll").checked?"كل الصرفيات":"صرفيات يوم "+$("edate").value;$("expenseList").innerHTML="";if(!rs.length){$("expenseList").textContent="لا توجد صرفيات.";return}rs.forEach(r=>{const it=document.createElement("div");it.className="item";const left=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small"),p=document.createElement("p");b.textContent=r.amount||"بدون مبلغ";sm.textContent=(r.date||"")+" • "+(r.who||"—");p.textContent=r.text||"";left.append(b,sm,p);const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>removeDoc(activeBook,r.id);it.append(left,del);$("expenseList").appendChild(it)})}
+$("edate").onchange=renderExpenses;$("showAll").onchange=renderExpenses;
+$("saveExpense").onclick=async()=>{const text=$("expenseText").value.trim();if(!text){message("expenseMsg","اكتب تفاصيل الصرفية");return}await saveDoc(activeBook,{date:$("edate").value,amount:$("amount").value.trim(),text,who:$("ewho").value.trim()},"expenseMsg");$("amount").value=$("expenseText").value=""};
+function renderReport(){const m=$("reportMonth").value,out=$("reportOut");out.innerHTML="";if(!m)return;const title=document.createElement("h2");title.textContent="تقرير شهر "+m+" — معمل أبو علي الجبوري";out.appendChild(title);
+ ["waasil","ajal"].forEach(pay=>{const rs=logs.filter(r=>String(r.date||"").startsWith(m)&&r.pay===pay);const h=document.createElement("h3");h.textContent=(pay==="waasil"?"المواد — واصل":"المواد — آجل")+" ("+rs.length+")";out.appendChild(h);out.appendChild(makeTable(["المادة","المجموع","عدد التسجيلات"],mats.map(mat=>{const a=rs.filter(r=>r.material===mat),totals={};a.forEach(r=>totals[r.unit]=(totals[r.unit]||0)+Number(r.qty||0));return [mat,Object.entries(totals).map(([u,q])=>q+" "+u).join(" + ")||"—",a.length]})));if(rs.length)out.appendChild(makeTable(["التاريخ","المادة","الكمية","السائق","السعر"],rs.map(r=>[r.date,r.material,r.qty+" "+r.unit,r.driver||"—",r.price||"—"])))});
+ const ms=machineLogs.filter(r=>String(r.date||"").startsWith(m));out.appendChild(Object.assign(document.createElement("h3"),{textContent:"الآليات ("+ms.length+")"}));out.appendChild(makeTable(["الآلية","المجموع","أيام العمل"],machineDefs.map(([id])=>{const a=ms.filter(r=>r.mid===id),days=new Set(a.map(r=>r.date));const totals={};a.forEach(r=>totals[r.unit]=(totals[r.unit]||0)+Number(r.qty||0));return [machineName(id),Object.entries(totals).map(([u,q])=>q+" "+u).join(" + ")||"—",days.size]})));
+ books.forEach(([coll,name])=>{const a=(expenses[coll]||[]).filter(r=>String(r.date||"").startsWith(m));const h=document.createElement("h3");h.textContent=name+" ("+a.length+")";out.appendChild(h);if(a.length)out.appendChild(makeTable(["التاريخ","المبلغ","التفاصيل","المسجّل"],a.map(r=>[r.date,r.amount||"—",r.text,r.who||"—"])));else{const p=document.createElement("p");p.className="muted";p.textContent="لا توجد صرفيات في هذا الشهر.";out.appendChild(p)}})}
+$("reportMonth").onchange=renderReport;$("printReport").onclick=()=>window.print();
+$("loginBtn").onclick=async()=>{message("loginMsg","جارٍ تسجيل الدخول...");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);message("loginMsg","تم الدخول")}catch(e){message("loginMsg","تعذّر الدخول. تأكد من البريد وكلمة المرور. ("+e.code+")")}};
+$("logoutBtn").onclick=()=>signOut(auth);
+await setPersistence(auth,browserLocalPersistence);
+onAuthStateChanged(auth,user=>{activeUser=user;if(user){$("login").hidden=true;$("app").hidden=false;subscribeAll();fillMachineNames();nav();showTab("materials");renderMaterials();renderMachines();renderReport()}else{clearListeners();$("app").hidden=true;$("login").hidden=false}});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
